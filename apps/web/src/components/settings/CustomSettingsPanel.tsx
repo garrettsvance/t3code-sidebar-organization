@@ -136,7 +136,7 @@ export function CustomSettingsPanel() {
         <SettingsRow
           {...searchableSetting("sort-by-status")}
           description={gt(
-            "List threads that need your input first, then finished threads, then working threads. Applies when project grouping is off or Fixed Group Location is on.",
+            "List threads that need input first, then unread completions, working threads, and other threads. Applies when project grouping is off or Fixed Group Location is on.",
           )}
           resetAction={
             settings.sidebarSortByStatus !== DEFAULT_CLIENT_SETTINGS.sidebarSortByStatus ? (

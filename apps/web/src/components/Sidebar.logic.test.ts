@@ -1783,7 +1783,7 @@ describe("Sidebar project groups", () => {
     expect(moveProjectGroup(order, "a", "missing")).toBeNull();
   });
 
-  it("moves a newly started thread above older working threads and below finished threads", () => {
+  it("puts working threads between unseen completions and read threads", () => {
     const at = (minute: string) => `2026-03-09T10:${minute}:00.000Z`;
     const runtime = {
       status: "running" as const,
@@ -1795,7 +1795,12 @@ describe("Sidebar project groups", () => {
     };
     const threads = [
       makeThreadFixture({ id: ThreadId.make("working"), runtime, latestUserMessageAt: at("04") }),
-      makeThreadFixture({ id: ThreadId.make("done-old"), latestUserMessageAt: at("01") }),
+      makeThreadFixture({
+        id: ThreadId.make("done-old"),
+        runtime: { ...runtime, status: "completed" },
+        latestRun: makeLatestRun({ completedAt: at("01") }),
+        lastVisitedAt: at("00"),
+      }),
       makeThreadFixture({
         id: ThreadId.make("reopened"),
         runtime,
@@ -1806,7 +1811,12 @@ describe("Sidebar project groups", () => {
           status: "running",
         },
       }),
-      makeThreadFixture({ id: ThreadId.make("done-new"), latestUserMessageAt: at("02") }),
+      makeThreadFixture({
+        id: ThreadId.make("done-new"),
+        runtime: { ...runtime, status: "completed" },
+        latestRun: makeLatestRun({ completedAt: at("02") }),
+        lastVisitedAt: at("00"),
+      }),
       makeThreadFixture({
         id: ThreadId.make("preparing"),
         runtime: { ...runtime, status: "preparing" },
@@ -1821,6 +1831,18 @@ describe("Sidebar project groups", () => {
       "reopened",
       "preparing",
       "working",
+    ]);
+
+    const afterReading = threads.map((thread) =>
+      thread.id === "done-new" ? { ...thread, lastVisitedAt: at("08") } : thread,
+    );
+    expect(sortThreadsByStatusTier(afterReading).map((thread) => thread.id)).toEqual([
+      "input",
+      "done-old",
+      "reopened",
+      "preparing",
+      "working",
+      "done-new",
     ]);
   });
 

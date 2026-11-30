@@ -8292,6 +8292,7 @@
   "b1137657751dd7f0": "Copiar de…",
   "5bcce79726ce6ad8": "Nenhuma opção personalizada. O editor de mensagens usa as opções padrão do provedor.",
   "b584f8e39d1179c7": "Opção personalizada",
+  "af3d392d5d8e90e9": "Mostra primeiro as conversas que precisam de uma resposta, depois as concluídas ainda não lidas, as em andamento e as demais. Aplica-se quando o agrupamento por projeto está desativado ou a posição fixa dos grupos está ativada.",
   "3e90738d0ff19a29": "Banco de dados",
   "9e28cb72cb075933": "Recuperar espaço liberado do banco de dados",
   "881b21a84162fe36": "Estes bancos de dados ainda retêm o espaço liberado pela limpeza do histórico.",

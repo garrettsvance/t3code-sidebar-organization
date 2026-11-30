@@ -8293,6 +8293,7 @@
   "b1137657751dd7f0": "Copier depuis…",
   "5bcce79726ce6ad8": "Aucune option personnalisée. La zone de saisie utilise les options par défaut du fournisseur.",
   "b584f8e39d1179c7": "Option personnalisée",
+  "af3d392d5d8e90e9": "Affiche d’abord les fils qui nécessitent une réponse, puis les fils terminés non lus, les fils en cours et les autres fils. S’applique lorsque le regroupement par projet est désactivé ou que la position des groupes est fixe.",
   "3e90738d0ff19a29": "Base de données",
   "9e28cb72cb075933": "Récupérer l’espace libéré de la base de données",
   "881b21a84162fe36": "Ces bases de données occupent encore l’espace libéré par le nettoyage de l’historique.",

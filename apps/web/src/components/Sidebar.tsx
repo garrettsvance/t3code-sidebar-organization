@@ -487,6 +487,13 @@ function useSidebarThreads(input: {
   const sortByStatus = useClientSettings(
     (s) => s.customSettingsEnabled && s.sidebarSortByStatus && folderGroups === null,
   );
+  const usesLocalReadState =
+    sortByStatus &&
+    !automaticGroupOrder &&
+    threads.some((thread) => thread.lastVisitedAt === undefined);
+  const localLastVisitedByKey = useUiStateStore((state) =>
+    usesLocalReadState ? state.threadLastVisitedAtById : undefined,
+  );
   const groupPinnedThreadKeys = useClientSettings((s) => s.sidebarGroupPinnedThreadKeys);
   const groupPinnedKeySet = new Set(groupPinnedThreadKeys);
   const savedProjectGroupOrder = useClientSettings((s) => s.sidebarProjectGroupOrder);
@@ -574,6 +581,7 @@ function useSidebarThreads(input: {
     const recent = sortThreadsByStatusTier([...groupPinnedThreads, ...partition.activeThreads], {
       isGroupPinned,
       sortByStatus,
+      getLocalLastVisitedAt: (thread) => localLastVisitedByKey?.[threadShellKey(thread)],
     });
     if (!groupByProject) return { activeThreads: recent, projectGroupOrder: [] };
     const present = new Map(

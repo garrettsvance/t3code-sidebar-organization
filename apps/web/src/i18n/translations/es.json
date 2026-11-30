@@ -8292,6 +8292,7 @@
   "b1137657751dd7f0": "Copiar de…",
   "5bcce79726ce6ad8": "No hay opciones personalizadas. El cuadro de mensaje usa las opciones predeterminadas del proveedor.",
   "b584f8e39d1179c7": "Opción personalizada",
+  "af3d392d5d8e90e9": "Muestra primero los hilos que necesitan una respuesta, luego los que han terminado y siguen sin leer, los que están en curso y el resto. Se aplica cuando la agrupación por proyecto está desactivada o la posición fija de los grupos está activada.",
   "3e90738d0ff19a29": "Base de datos",
   "9e28cb72cb075933": "Recuperar espacio liberado de la base de datos",
   "881b21a84162fe36": "Estas bases de datos aún ocupan el espacio liberado al limpiar el historial.",

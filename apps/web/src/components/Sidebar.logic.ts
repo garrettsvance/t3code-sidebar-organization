@@ -720,11 +720,14 @@ export function moveProjectGroup(
 }
 
 export function sortThreadsByStatusTier<
-  T extends SidebarThreadStatusInput & Parameters<typeof resolveThreadActivityTimestamp>[0],
+  T extends SidebarThreadStatusInput &
+    ThreadStatusInput &
+    Parameters<typeof resolveThreadActivityTimestamp>[0],
 >(
   threads: readonly T[],
   options: {
     readonly isGroupPinned?: (thread: T) => boolean;
+    readonly getLocalLastVisitedAt?: (thread: T) => string | undefined;
     readonly sortByStatus?: boolean;
   } = {},
 ): T[] {
@@ -733,7 +736,20 @@ export function sortThreadsByStatusTier<
     if (options.sortByStatus === false) return 0;
     const status = resolveSidebarThreadStatus(thread);
     if (status === "approval" || status === "input") return 0;
-    return status === "preparing" || status === "working" || status === "waiting" ? 2 : 1;
+    if (status === "preparing" || status === "working" || status === "waiting") return 2;
+    if (
+      status === "ready" &&
+      hasUnseenCompletion({
+        ...thread,
+        lastVisitedAt: resolveThreadLastVisitedAt(
+          thread.lastVisitedAt,
+          options.getLocalLastVisitedAt?.(thread),
+        ),
+      })
+    ) {
+      return 1;
+    }
+    return 3;
   };
   return threads
     .map((thread) => {
