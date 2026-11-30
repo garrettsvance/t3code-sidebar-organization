@@ -33,6 +33,7 @@ import {
   type ContextMenuSource,
   type EnvironmentId,
   type EnvironmentMachineKind,
+  type ProjectIconColor,
   type ScopedThreadRef,
 } from "@t3tools/contracts";
 
@@ -114,6 +115,7 @@ import {
   ThreadSearchPullRequestNumber,
 } from "../ThreadStatusIndicators";
 import { pickSnoozePreset, resolveSnoozePresets, type SnoozePreset } from "../Sidebar.snooze";
+import { projectIconColorClassName } from "../../projectIconColors";
 import { useThreadShell } from "../../state/entities";
 import { ProjectFavicon, type ProjectFaviconProject } from "../ProjectFavicon";
 import { ThreadSearchMatchExcerpt } from "../ThreadSearchMatch";
@@ -605,6 +607,7 @@ type SidebarThreadRowProps = {
   scratchMachineLabel: string | null;
   project: EnvironmentProject | null;
   projectDisplayName: string | null;
+  projectLabelColor: ProjectIconColor | null;
   providerEntryByInstanceId: ReadonlyMap<string, SidebarProviderEntry>;
   timestampFormat: TimestampFormat;
   onThreadClick: (event: ReactMouseEvent, threadRef: ScopedThreadRef) => void;
@@ -1581,7 +1584,15 @@ const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThreadRowP
               {pinIndicator}
               {props.projectDisplayName ? (
                 <span
-                  className={cn("min-w-0 flex-1 truncate font-normal text-secondary-label text-xs")}
+                  className={cn(
+                    "min-w-0 flex-1 truncate",
+                    props.projectLabelColor === null
+                      ? "font-normal text-secondary-label text-xs"
+                      : cn(
+                          "h-5 content-center rounded-sm bg-current/10 px-1.5 text-2xs font-semibold tracking-wide uppercase",
+                          projectIconColorClassName(props.projectLabelColor),
+                        ),
+                  )}
                 >
                   {props.projectDisplayName}
                 </span>

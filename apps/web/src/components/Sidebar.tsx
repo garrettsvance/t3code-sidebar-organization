@@ -1182,6 +1182,9 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
   const showProjectAttention = useClientSettings(
     (s) => s.customSettingsEnabled && s.sidebarProjectAttentionIndicator,
   );
+  const highlightUngroupedProjects = useClientSettings(
+    (s) => s.customSettingsEnabled && !s.sidebarGroupByProject,
+  );
   const {
     projects,
     serverConfigs,
@@ -3828,6 +3831,8 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                           : isCard
                             ? "card"
                             : "slim";
+                        const projectKey = `${thread.environmentId}:${thread.projectId}` as const;
+                        const projectGroup = projectGroupInfoByKey.get(projectKey);
                         return (
                           <SortableThreadRow
                             key={threadKey}
@@ -3898,14 +3903,12 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                               environmentMachineById.get(thread.environmentId) ?? "server"
                             }
                             scratchMachineLabel={scratchMachineLabelFor(thread)}
-                            project={
-                              projectByKey.get(`${thread.environmentId}:${thread.projectId}`) ??
-                              null
-                            }
-                            projectDisplayName={
-                              projectDisplayNameByKey.get(
-                                `${thread.environmentId}:${thread.projectId}`,
-                              ) ?? null
+                            project={projectByKey.get(projectKey) ?? null}
+                            projectDisplayName={projectGroup?.displayName ?? null}
+                            projectLabelColor={
+                              highlightUngroupedProjects && rowVariant === "card"
+                                ? (projectGroup?.color ?? null)
+                                : null
                             }
                             providerEntryByInstanceId={
                               providerEntriesByEnvironment.get(thread.environmentId) ??
