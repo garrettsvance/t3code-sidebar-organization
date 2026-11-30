@@ -1062,9 +1062,12 @@ const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThreadRowP
           ? "bg-sidebar-pin/10 text-sidebar-foreground hover:bg-sidebar-pin/15"
           : hasUnsentDraft
             ? cn(draftSurfaceClassName, "text-sidebar-foreground")
-            : shouldRecede
-              ? "text-sidebar-muted-foreground/75 hover:bg-sidebar-row-hover hover:text-sidebar-foreground"
-              : "bg-transparent text-sidebar-foreground hover:bg-sidebar-row-hover",
+            : cn(
+                "bg-sidebar-foreground/4 hover:bg-sidebar-row-hover",
+                shouldRecede
+                  ? "text-sidebar-muted-foreground/75 hover:text-sidebar-foreground"
+                  : "text-sidebar-foreground",
+              ),
     shouldRecede &&
       (status === "preparing" || status === "working") &&
       "opacity-70 transition-opacity hover:opacity-100 focus-within:opacity-100 motion-reduce:transition-none",

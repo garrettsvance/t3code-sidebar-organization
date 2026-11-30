@@ -141,7 +141,6 @@ import { isCommandPaletteOpen, openCommandPalette } from "../commandPaletteBus";
 import { registerSettleAndAdvance } from "../settleAndAdvance";
 import { resolveThreadActionProjectRef, startNewThreadFromContext } from "../lib/chatThreadActions";
 import { getClientSettings, updateClientSettings, useClientSettings } from "../hooks/useSettings";
-import { sortThreads } from "@t3tools/client-runtime/state/thread-sort";
 import { useCopyToClipboard } from "../hooks/useCopyToClipboard";
 import { useLocalStorage } from "../hooks/useLocalStorage";
 import { useNowMinute } from "../hooks/useNowMinute";
@@ -572,10 +571,7 @@ function useSidebarThreads(input: {
         projectGroupOrder: [],
       };
     }
-    const unpinned = sortByStatus
-      ? sortThreads(partition.activeThreads, "updated_at")
-      : partition.activeThreads;
-    const recent = sortThreadsByStatusTier([...groupPinnedThreads, ...unpinned], {
+    const recent = sortThreadsByStatusTier([...groupPinnedThreads, ...partition.activeThreads], {
       isGroupPinned,
       sortByStatus,
     });
@@ -3894,7 +3890,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                   // controls.
                   role="presentation"
                   className={cn(
-                    "relative flex flex-col gap-px",
+                    "relative flex flex-col gap-0.5",
                     sidebarListItems.length > 0 && "flex-1",
                     actionSweep !== null && "**:pointer-events-none",
                     // Projected rows (two boundary labels, two hints) extend the scroll range; a range that

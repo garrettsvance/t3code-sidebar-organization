@@ -1783,27 +1783,45 @@ describe("Sidebar project groups", () => {
     expect(moveProjectGroup(order, "a", "missing")).toBeNull();
   });
 
-  it("sorts threads that need input first and working threads last, keeping recency within a tier", () => {
-    const thread = (id: string, overrides: Record<string, unknown>) => ({
-      id,
-      hasPendingApprovals: false,
-      hasPendingUserInput: false,
-      pendingSubagentRequest: null,
-      runtime: null,
-      ...overrides,
-    });
-    const running = { status: "running" };
+  it("moves a newly started thread above older working threads and below finished threads", () => {
+    const at = (minute: string) => `2026-03-09T10:${minute}:00.000Z`;
+    const runtime = {
+      status: "running" as const,
+      activeRunId: null,
+      providerInstanceId: ProviderInstanceId.make("codex"),
+      providerName: null,
+      lastError: null,
+      updatedAt: at("00"),
+    };
     const threads = [
-      thread("working-new", { runtime: running }),
-      thread("done-new", {}),
-      thread("input", { hasPendingUserInput: true }),
-      thread("working-old", { runtime: running }),
-      thread("approval", { hasPendingApprovals: true }),
-      thread("done-old", {}),
+      makeThreadFixture({ id: ThreadId.make("working"), runtime, latestUserMessageAt: at("04") }),
+      makeThreadFixture({ id: ThreadId.make("done-old"), latestUserMessageAt: at("01") }),
+      makeThreadFixture({
+        id: ThreadId.make("reopened"),
+        runtime,
+        latestUserMessageAt: at("00"),
+        latestRun: {
+          ...makeLatestRun({ startedAt: null, completedAt: null }),
+          requestedAt: at("07"),
+          status: "running",
+        },
+      }),
+      makeThreadFixture({ id: ThreadId.make("done-new"), latestUserMessageAt: at("02") }),
+      makeThreadFixture({
+        id: ThreadId.make("preparing"),
+        runtime: { ...runtime, status: "preparing" },
+        latestUserMessageAt: at("05"),
+      }),
+      makeThreadFixture({ id: ThreadId.make("input"), hasPendingUserInput: true }),
     ];
-    expect(
-      sortThreadsByStatusTier(threads as never[]).map((entry) => (entry as { id: string }).id),
-    ).toEqual(["input", "approval", "done-new", "done-old", "working-new", "working-old"]);
+    expect(sortThreadsByStatusTier(threads).map((thread) => thread.id)).toEqual([
+      "input",
+      "done-new",
+      "done-old",
+      "reopened",
+      "preparing",
+      "working",
+    ]);
   });
 
   it.each([true, false])(

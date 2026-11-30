@@ -39,6 +39,7 @@ import {
 import {
   getThreadSortTimestamp,
   planPinnedReorder,
+  resolveThreadActivityTimestamp,
   sortThreads,
   toSortableTimestamp,
   type ThreadSortInput,
@@ -718,9 +719,9 @@ export function moveProjectGroup(
   return next;
 }
 
-// Needs-you threads first, then everything else, with threads that are working or waiting on a
-// background process last. Sorting is stable, so each tier keeps the incoming recency order.
-export function sortThreadsByStatusTier<T extends SidebarThreadStatusInput>(
+export function sortThreadsByStatusTier<
+  T extends SidebarThreadStatusInput & Parameters<typeof resolveThreadActivityTimestamp>[0],
+>(
   threads: readonly T[],
   options: {
     readonly isGroupPinned?: (thread: T) => boolean;
@@ -732,9 +733,19 @@ export function sortThreadsByStatusTier<T extends SidebarThreadStatusInput>(
     if (options.sortByStatus === false) return 0;
     const status = resolveSidebarThreadStatus(thread);
     if (status === "approval" || status === "input") return 0;
-    return status === "working" || status === "waiting" ? 2 : 1;
+    return status === "preparing" || status === "working" || status === "waiting" ? 2 : 1;
   };
-  return threads.toSorted((left, right) => tierOf(left) - tierOf(right));
+  return threads
+    .map((thread) => {
+      const tier = tierOf(thread);
+      const activity =
+        tier < 0 || options.sortByStatus === false
+          ? 0
+          : (toSortableTimestamp(resolveThreadActivityTimestamp(thread) ?? undefined) ?? 0);
+      return { thread, tier, activity };
+    })
+    .sort((left, right) => left.tier - right.tier || right.activity - left.activity)
+    .map(({ thread }) => thread);
 }
 
 export function buildBulkTitleRegenerationContextMenuItem(input: {
