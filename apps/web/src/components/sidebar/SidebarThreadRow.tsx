@@ -618,6 +618,7 @@ type SidebarThreadRowProps = {
   pinningSupported: boolean;
   isPinned: boolean;
   isTopPinned: boolean;
+  isGroupPinned: boolean;
   sortable?: SortableThreadRowBag | undefined;
   dropVerb: SidebarDropVerb | null;
   dragOverPinned: boolean;
@@ -1053,9 +1054,10 @@ const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThreadRowP
       !props.isActive &&
       "[&:not(:hover):not(:focus-within)_*:not(.live-activity-focus_*)]:text-secondary-label",
     props.isActive
-      ? props.isTopPinned
-        ? "bg-sidebar-pin/20 text-sidebar-foreground"
-        : "bg-sidebar-row-active text-sidebar-foreground light:ring-1 light:ring-inset light:ring-sidebar-border/70"
+      ? cn(
+          "text-sidebar-foreground ring-2 ring-inset ring-sidebar-foreground/45",
+          props.isTopPinned ? "bg-sidebar-pin/20" : "bg-sidebar-row-active",
+        )
       : isSelected || props.sweepAction !== null
         ? "bg-sidebar-row-selected text-sidebar-foreground light:ring-1 light:ring-inset light:ring-sidebar-border/70"
         : props.isTopPinned
@@ -1608,12 +1610,13 @@ const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThreadRowP
               <span
                 className={cn(
                   "min-w-0 flex-1 truncate",
-                  props.projectLabelColor === null
-                    ? "font-normal text-secondary-label text-xs"
-                    : cn(
-                        "h-5 content-center rounded-sm bg-current/10 px-1.5 text-2xs font-semibold tracking-wide uppercase",
-                        projectIconColorClassName(props.projectLabelColor),
-                      ),
+                  props.isGroupPinned || props.projectLabelColor !== null
+                    ? "h-5 content-center rounded-sm px-1.5 text-2xs font-semibold tracking-wide uppercase"
+                    : "font-normal text-secondary-label text-xs",
+                  props.isGroupPinned
+                    ? "bg-sidebar-pin/20 text-success-foreground"
+                    : props.projectLabelColor !== null &&
+                        cn("bg-current/10", projectIconColorClassName(props.projectLabelColor)),
                 )}
               >
                 {props.projectDisplayName}

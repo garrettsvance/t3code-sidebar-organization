@@ -693,6 +693,7 @@ function useSidebarThreads(input: {
     activeReorderableThreadKeys,
     draggableThreadKeys,
     groupByProject,
+    groupPinnedKeySet,
     canReorderProjectGroups,
     projectGroupOrder,
     threads,
@@ -1650,6 +1651,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     pinnedKeysById,
     activeKeysById,
     groupByProject,
+    groupPinnedKeySet,
     canReorderProjectGroups,
     projectGroupOrder,
   } = useSidebarThreads({
@@ -3958,6 +3960,12 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                           pinningSupported={serverConfigs.has(thread.environmentId)}
                           isPinned={thread.pinnedAt != null}
                           isTopPinned={section === "pinned"}
+                          isGroupPinned={
+                            groupByProject &&
+                            section === "active" &&
+                            thread.pinnedAt != null &&
+                            groupPinnedKeySet.has(threadKey)
+                          }
                           dropVerb={
                             dragState?.activeKey === threadKey
                               ? resolveSidebarDropVerb(dragState.activeSection, dragTargetSection)
