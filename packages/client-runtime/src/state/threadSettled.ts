@@ -424,6 +424,20 @@ export type CustomSnoozeInput =
       readonly unit: "minutes" | "hours" | "days";
     };
 
+export function resolveSnoozeCommand(
+  prompt: string,
+  now: Date,
+): { readonly snoozedUntil: string | null } | null {
+  const command = prompt.trim();
+  if (!/^!snooze(?:\s|$)/.test(command)) return null;
+  const amount = /^!snooze[ \t]+([0-9]+)$/.exec(command)?.[1];
+  return {
+    snoozedUntil: amount
+      ? resolveCustomSnooze({ mode: "duration", amount, unit: "minutes" }, now)
+      : null,
+  };
+}
+
 export function resolveCustomSnooze(input: CustomSnoozeInput, now: Date): string | null {
   let wake: Date;
   if (input.mode === "duration") {

@@ -112,6 +112,7 @@ import {
 import { useMultipleModelSend } from "./useMultipleModelSend";
 import type { SideChatMessage } from "./useSideChat";
 import { type ComposerDispatchMode } from "@t3tools/client-runtime/state/composer-dispatch";
+import { resolveSnoozeCommand } from "@t3tools/client-runtime/state/thread-settled";
 import {
   getUploadedAttachments,
   refreshExpiredAttachmentUploads,
@@ -256,6 +257,7 @@ interface ComposerSendInput {
   readonly usageLimitsKey: string | null;
   readonly usageLimitsOffered: boolean;
   readonly openUsageLimits: UsageLimitsPanel["open"];
+  readonly snoozeActiveThread: (snoozedUntil: string) => Promise<boolean>;
   readonly clearUsageLimitsFor: UsageLimitsPanel["clearFor"];
   readonly needsLoadBalancing: boolean;
   readonly loadBalancing: DraftEnvironmentRouting["loadBalancing"];
@@ -354,6 +356,7 @@ export function useComposerSend(input: ComposerSendInput) {
     usageLimitsKey,
     usageLimitsOffered,
     openUsageLimits,
+    snoozeActiveThread,
     clearUsageLimitsFor,
     needsLoadBalancing,
     loadBalancing,
@@ -468,6 +471,43 @@ export function useComposerSend(input: ComposerSendInput) {
         : null;
     const answeringQuestion =
       Boolean(activePendingUserInput) && sendCtx?.answeringPendingUserInput !== false;
+    const snoozeCommand =
+      !directAnnotation &&
+      !detachedOverride &&
+      !queuedRunEdit.isEditing &&
+      !answeringQuestion &&
+      !draftHasNonPromptContent(composerDraftTarget) &&
+      countPreparingComposerImages(composerTargetKey(composerDraftTarget)) === 0
+        ? resolveSnoozeCommand(promptAtSend, new Date())
+        : null;
+    if (snoozeCommand) {
+      if (!isServerThread || snoozeCommand.snoozedUntil === null) {
+        toastManager.add(
+          stackedThreadToast({
+            type: "warning",
+            title: m(msg("Could not snooze thread")),
+            description: !isServerThread
+              ? m(msg("Open an existing thread to snooze it."))
+              : m(
+                  msg("Use {command} with a positive whole number of minutes.", {
+                    command: "!snooze 45",
+                  }),
+                ),
+          }),
+        );
+      } else if (
+        (await snoozeActiveThread(snoozeCommand.snoozedUntil)) &&
+        useComposerDraftStore.getState().getComposerDraft(composerDraftTarget)?.prompt ===
+          promptAtSend
+      ) {
+        setComposerDraftPrompt(composerDraftTarget, "");
+        if (isCurrentRouteThread() && promptRef.current === promptAtSend) {
+          promptRef.current = "";
+          composerRef.current?.resetCursorState();
+        }
+      }
+      return;
+    }
     const startsSideChat =
       onSideChat !== undefined && sideChatCommand !== null && sideChatDisabledReason === null;
     // An answer responds to the open request rather than starting a turn, so the new-message

@@ -2396,6 +2396,7 @@
   "fe3a91464aed32c8": "The thread could not be snoozed.",
   "142a179fc1d6bf3b": "Could not undo thread action",
   "6fc712c4f5a55ee2": "Could not snooze thread",
+  "d21fa9858d1a8813": "Use {command} with a positive whole number of minutes.",
   "876b987471f908d4": "This environment's server does not support snoozing yet. Update the server to use Snooze.",
   "d308bfc93992408b": "This thread is waiting on you. Respond to the pending request before snoozing it.",
   "af6f4b448ec34fbd": "This thread is still starting a turn. Try again once it's running.",

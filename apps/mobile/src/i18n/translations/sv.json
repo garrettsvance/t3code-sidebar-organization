@@ -2396,6 +2396,7 @@
   "fe3a91464aed32c8": "Tråden kunde inte snoozas.",
   "142a179fc1d6bf3b": "Kunde inte ångra trådåtgärden",
   "6fc712c4f5a55ee2": "Kunde inte snooza tråden",
+  "d21fa9858d1a8813": "Use {command} with a positive whole number of minutes.",
   "876b987471f908d4": "Den här miljöns server stöder inte snooze än. Uppdatera servern för att använda Snooza.",
   "d308bfc93992408b": "Den här tråden väntar på dig. Svara på den väntande begäran innan du snoozar den.",
   "af6f4b448ec34fbd": "Tråden håller fortfarande på att starta en omgång. Försök igen när den körs.",

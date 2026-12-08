@@ -2396,6 +2396,7 @@
   "fe3a91464aed32c8": "Não foi possível adiar a thread.",
   "142a179fc1d6bf3b": "Não foi possível desfazer a ação na thread",
   "6fc712c4f5a55ee2": "Não foi possível adiar a thread",
+  "d21fa9858d1a8813": "Use {command} with a positive whole number of minutes.",
   "876b987471f908d4": "O servidor deste ambiente ainda não permite adiar threads. Atualize o servidor para usar Adiar.",
   "d308bfc93992408b": "Esta thread está aguardando você. Responda à solicitação pendente antes de adiá-la.",
   "af6f4b448ec34fbd": "Esta thread ainda está iniciando um turno. Tente novamente quando ela estiver em execução.",

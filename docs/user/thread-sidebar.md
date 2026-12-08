@@ -78,6 +78,8 @@ Enable **Settings → Labs → Boring sidebar (group by project)** on web/deskto
 
 Customize presets in **Settings → Threads → Snooze options** (durations like `3 hours` or times like `9:00 PM tomorrow`), or pick **Snooze → Custom…** for an exact date/time or duration. Choose **Wake thread** to bring a thread back early.
 
+In an existing thread, submit `!snooze 45` by itself to snooze for 45 minutes. On web and desktop, go to **Settings → Keybindings → Add keybinding** and choose **Thread: Snooze** to assign a shortcut that opens the custom snooze dialog.
+
 ## Link a pull request
 
 The server automatically links open PRs matching an unsettled thread's branch. On web/desktop, right-click any PR link in a thread and choose **Link to thread** or **Unlink from thread** to override it. Linked PRs participate in auto-settlement.

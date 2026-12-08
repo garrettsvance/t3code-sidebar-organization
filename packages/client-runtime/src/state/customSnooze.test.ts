@@ -1,10 +1,34 @@
 // @effect-diagnostics globalDate:off -- Tests exercise local calendar and elapsed-time snooze input.
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
-import { resolveCustomSnooze } from "./threadSettled.ts";
+import { resolveCustomSnooze, resolveSnoozeCommand } from "./threadSettled.ts";
 
 const now = new Date(2026, 8, 14, 14, 30);
 
 afterEach(() => vi.unstubAllEnvs());
+
+describe("composer snooze command", () => {
+  it("treats the duration as minutes from submission", () => {
+    expect(resolveSnoozeCommand("  !snooze 45  ", now)).toEqual({
+      snoozedUntil: new Date(now.getTime() + 45 * 60_000).toISOString(),
+    });
+  });
+
+  it.each([
+    "!snooze",
+    "!snooze 0",
+    "!snooze -45",
+    "!snooze 1.5",
+    "!snooze 45m",
+    "!snooze 45\nnotes",
+  ])("recognizes invalid input %s without scheduling it", (prompt) =>
+    expect(resolveSnoozeCommand(prompt, now)).toEqual({ snoozedUntil: null }),
+  );
+
+  it.each(["Explain !snooze 45", "!snoozed 45", "`!snooze 45`"])(
+    "leaves ordinary messages alone: %s",
+    (prompt) => expect(resolveSnoozeCommand(prompt, now)).toBeNull(),
+  );
+});
 
 describe("custom snooze", () => {
   it.each([

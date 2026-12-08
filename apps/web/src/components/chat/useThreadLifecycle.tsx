@@ -27,6 +27,7 @@ import {
   RuntimeMode,
 } from "@t3tools/contracts";
 import {
+  canSnooze,
   effectiveSnoozed,
   snoozeWakeLabel,
   threadWokeAt,
@@ -38,6 +39,7 @@ import {
 } from "@t3tools/client-runtime/state/thread-execution";
 import { useAcknowledgeThreadWoke, useThreadActions } from "../../hooks/useThreadActions";
 import { settleAndAdvance } from "../../settleAndAdvance";
+import { requestCustomSnooze } from "../CustomSnoozeDialog";
 import type { ChatShortcutCommands } from "./useChatShortcuts";
 import { resolveThreadLastVisitedAt } from "../Sidebar.logic";
 import { scopedThreadKey, scopeThreadRef } from "@t3tools/client-runtime/environment";
@@ -194,7 +196,7 @@ export function useThreadLifecycle(input: ThreadLifecycleInput) {
   const messages = useMessages();
   const navigate = useNavigate();
   const router = useRouter();
-  const { settleThread, pinThread, confirmAndUnpinThread } = useThreadActions();
+  const { settleThread, snoozeThread, pinThread, confirmAndUnpinThread } = useThreadActions();
   const canWriteSourceControl = useEnvironmentScope(environmentId, AuthSourceControlWriteScope);
   const canTriageThread = !useEnvironmentScopeDenied(environmentId, AuthOrchestrationOperateScope);
   const switchGitRef = useAtomCommand(vcsEnvironment.switchRef, { reportFailure: false });
@@ -706,6 +708,12 @@ export function useThreadLifecycle(input: ThreadLifecycleInput) {
         }),
       );
     };
+  const snoozeActiveThread = async (snoozedUntil: string) => {
+    if (!activeThreadRef) return false;
+    const result = await snoozeThread(activeThreadRef, snoozedUntil);
+    toastThreadActionFailure(m(msg("Failed to snooze thread")))(result);
+    return result._tag === "Success";
+  };
   const shortcuts = {
     "thread.settle": () => {
       if (!threadTriagePermitted(environmentId)) return false;
@@ -718,6 +726,14 @@ export function useThreadLifecycle(input: ThreadLifecycleInput) {
       void settleThread(activeThreadRef).then(
         toastThreadActionFailure(m(msg("Failed to settle thread"))),
       );
+    },
+    "thread.snooze": ({ terminalFocusOwner }) => {
+      if (terminalFocusOwner || !threadTriagePermitted(environmentId)) return false;
+      if (!activeThreadShell || !activeThreadRef || !serverConfigLoaded) return false;
+      if (!canSnooze(activeThreadShell, { now: new Date().toISOString() })) return false;
+      void requestCustomSnooze().then((choice) => {
+        if (choice) return snoozeActiveThread(choice.snoozedUntil);
+      });
     },
     "thread.pin": ({ event }) => {
       // An open project list pins its highlighted project with this key instead.
@@ -754,6 +770,7 @@ export function useThreadLifecycle(input: ThreadLifecycleInput) {
   } satisfies ChatShortcutCommands;
   return {
     shortcuts,
+    snoozeActiveThread,
     acknowledgeActiveThreadWoke,
     activeBranchMismatchKey,
     // A Stop that went unanswered needs the user; one in progress is the thread's work.

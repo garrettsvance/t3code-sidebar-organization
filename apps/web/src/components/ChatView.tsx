@@ -2597,6 +2597,7 @@ export default function ChatView(props: ChatViewProps) {
     isRestoringThreadBranch,
     onOpenRelatedThreadStable,
     sendStandaloneCommand,
+    snoozeActiveThread,
     setBranchMismatchDismissTick,
     showBranchMismatchBanner,
     threadStatusLine,
@@ -3134,6 +3135,7 @@ export default function ChatView(props: ChatViewProps) {
     setThreadError,
   });
   const { onSend, captureDetachedSend } = useComposerSend({
+    snoozeActiveThread,
     environmentId,
     routeThreadKey,
     currentRouteThreadKeyRef,

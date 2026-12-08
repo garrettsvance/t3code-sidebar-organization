@@ -2396,6 +2396,7 @@
   "fe3a91464aed32c8": "Der Thread konnte nicht zurückgestellt werden.",
   "142a179fc1d6bf3b": "Thread-Aktion konnte nicht rückgängig gemacht werden",
   "6fc712c4f5a55ee2": "Thread konnte nicht zurückgestellt werden",
+  "d21fa9858d1a8813": "Use {command} with a positive whole number of minutes.",
   "876b987471f908d4": "Der Server dieser Umgebung unterstützt das Zurückstellen noch nicht. Aktualisiere den Server, um „Zurückstellen“ zu nutzen.",
   "d308bfc93992408b": "Dieser Thread wartet auf dich. Beantworte die ausstehende Anfrage, bevor du ihn zurückstellst.",
   "af6f4b448ec34fbd": "Dieser Thread startet noch eine Runde. Versuch es erneut, sobald er läuft.",

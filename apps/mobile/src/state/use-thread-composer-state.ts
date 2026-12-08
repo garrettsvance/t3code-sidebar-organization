@@ -1,4 +1,6 @@
 import { useComposerAttachmentActions } from "./use-composer-attachment-actions";
+import { useThreadListActions } from "../features/home/useThreadListActions";
+import { resolveSnoozeCommand } from "@t3tools/client-runtime/state/thread-settled";
 import { errorDisplayMessage } from "@t3tools/client-runtime/errors";
 import * as Effect from "effect/Effect";
 import * as Dialog from "../components/ui/Dialog";
@@ -236,6 +238,7 @@ export function useThreadComposerState(input: {
     selectedThreadDetailRef,
     selectedEnvironmentRuntime,
   } = useThreadSelection();
+  const { snoozeThread } = useThreadListActions();
   const resolve = useMessages();
   const locale = useLocale();
   const selectedThreadProjection = useSelectedThreadProjection();
@@ -655,6 +658,30 @@ export function useThreadComposerState(input: {
     const thread = selectedThreadShell;
     const text = draft.text.trim();
     const attachments = draft.attachments;
+    const snoozeCommand =
+      beforeDispatch === undefined &&
+      attachments.length === 0 &&
+      (draft.context?.records.length ?? 0) === 0
+        ? resolveSnoozeCommand(text, new Date())
+        : null;
+    if (snoozeCommand) {
+      if (snoozeCommand.snoozedUntil === null) {
+        Dialog.alert(
+          m(msg("Could not snooze thread")),
+          m(
+            msg("Use {command} with a positive whole number of minutes.", {
+              command: "!snooze 45",
+            }),
+          ),
+        );
+      } else if (
+        (await snoozeThread(thread, snoozeCommand.snoozedUntil)) &&
+        getComposerDraftSnapshot(threadKey).text === draft.text
+      ) {
+        setComposerDraftText(threadKey, "");
+      }
+      return null;
+    }
     if (
       composerAttachmentUploadBlockReason({
         environmentId: selectedThreadShell.environmentId,

@@ -53,6 +53,7 @@ const SKIPPED: ReadonlySet<ThreadActionMenuId> = new Set(["rename", "project-set
 const SHORTCUTS: Partial<Record<ThreadActionMenuId, KeybindingCommand>> = {
   settle: "thread.settle",
   unsettle: "thread.settle",
+  "snooze:custom": "thread.snooze",
   pin: "thread.pin",
   unpin: "thread.pin",
   "regenerate-title": "thread.regenerateTitle",

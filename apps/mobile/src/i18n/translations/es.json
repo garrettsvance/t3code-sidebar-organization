@@ -2396,6 +2396,7 @@
   "fe3a91464aed32c8": "No se pudo posponer el hilo.",
   "142a179fc1d6bf3b": "No se pudo deshacer la acción del hilo",
   "6fc712c4f5a55ee2": "No se pudo posponer el hilo",
+  "d21fa9858d1a8813": "Use {command} with a positive whole number of minutes.",
   "876b987471f908d4": "El servidor de este entorno aún no permite posponer hilos. Actualiza el servidor para usar Posponer.",
   "d308bfc93992408b": "Este hilo está esperando tu respuesta. Responde a la solicitud pendiente antes de posponerlo.",
   "af6f4b448ec34fbd": "Este hilo aún está iniciando un turno. Vuelve a intentarlo cuando esté en ejecución.",
